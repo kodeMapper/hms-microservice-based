@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:file:.env[.properties]
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:5173"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            exposedHeaders: "Authorization"
+            allowCredentials: true
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth/**, /test/**
+
+        - id: patient-service
+          uri: lb://patient-service
+          predicates:
+            - Path=/patients/**
+          filters:
+            - Authentication
+
+        - id: doctor-service
+          uri: lb://doctor-service
+          predicates:
+            - Path=/doctors/**
+          filters:
+            - Authentication
+            
+        - id: department-service
+          uri: lb://doctor-service
+          predicates:
+            - Path=/departments/**
+          filters:
+            - Authentication
+
+        - id: appointment-service
+          uri: lb://appointment-service
+          predicates:
+            - Path=/appointments/**
+          filters:
+            - Authentication
+            
+        - id: dashboard-service
+          uri: lb://appointment-service
+          predicates:
+            - Path=/dashboard/**
+          filters:
+            - Authentication
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
